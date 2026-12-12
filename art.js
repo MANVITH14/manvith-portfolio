@@ -5,7 +5,7 @@ let spin=0, tilt=0, drag, time=0, previous=0, visible=true
 let seed=975
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 const dust=Array.from({length:1800},()=>[rand()*1000-500,rand()*900-450,rand()**4*1.8+.4])
-const strands=Array.from({length:136},(_,i)=>[i*tau/136,rand()**3*32,rand()])
+const strands=Array.from({length:96},(_,i)=>[i*tau/96,rand()**3*32,rand()])
 function glow(x,y,r,color){
  const g=ctx.createRadialGradient(x,y,0,x,y,r)
  g.addColorStop(0,color);g.addColorStop(1,'transparent')
@@ -34,8 +34,8 @@ function draw(){
  ;['#7297ff','#9861ff','#cf89ff','#ff89bf','#ffb48c'].forEach((v,i)=>gradient.addColorStop(i/4,v))
  ctx.fillStyle=ctx.strokeStyle=gradient
  const ring=[]
- for(let j=0;j<=400;j++){
- const u=tau*j/400, a=3*u+time*.62
+ for(let j=0;j<=300;j++){
+ const u=tau*j/300, a=3*u+time*.62
  ring.push([cos(u),sin(u),245+24*cos(a),72*sin(a),2*u+.66*sin(a)+time*.36,98+22*sin(a+1)])
  }
  for(const [v,noise,k] of strands){
@@ -49,7 +49,7 @@ function draw(){
  const d=1050/(1080-z*.47)
  const X=(x*ca-y*sa)*d,Y=(x*sa+y*ca)*d
  if(line)ctx.lineTo(X,Y)
- const size=(.9+k*1.55)*d
+ const size=(1.15+k*1.95)*d
  ctx.globalAlpha=(.42+.25*sin(v*5+time*.4)+.18*k)*d*.81
  const jitter=noise*.47
  ctx.fillRect(X+jitter*sin(j*57+v),Y+jitter*cos(j*43+v),size,size);j++
@@ -75,7 +75,7 @@ canvas.onpointermove=e=>{
  if(reduced.matches)draw()
 }
 function frame(now){
- if(visible&&!reduced.matches&&now-previous>32){
+ if(visible&&document.querySelector("#chat").hidden&&!reduced.matches&&now-previous>32){
  time+=Math.min(now-previous,70)*.001;previous=now;draw()
  }
  requestAnimationFrame(frame)

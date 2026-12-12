@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manvith — AI & Data Science Portfolio</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manvith — AI & Data Science Portfolio</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extras.css"><link rel="icon" href="portrait.png"></head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
@@ -23,7 +23,11 @@
 <a href="https://github.com/MANVITH14" aria-label="GitHub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.3 1.19-3.12-.12-.29-.51-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.82 0c2.21-1.5 3.18-1.19 3.18-1.19.63 1.6.24 2.79.12 3.08.74.82 1.19 1.85 1.19 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a>
 <a href="https://www.linkedin.com/in/manvith-manvith" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2M5 9v10h3V9zm1.5-5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6M10 9v10h3v-5.4c0-2.8 4-3.1 4 0V19h3v-6.2c0-4.9-5.1-4.8-7-2.5V9Z" fill-rule="evenodd"/></svg></a>
 <a href="mailto:manvithmanu225@gmail.com" aria-label="Email"><svg><use href="#mail"/></svg></a></div></div>
-<div class="art"><canvas aria-label="Interactive 3D particle sculpture"></canvas><small><svg viewBox="0 0 24 24"><path d="M5 6a11 6 0 1 1-3 4M5 2v5H0"/></svg> Drag to rotate</small></div>
+<div class="art"><canvas aria-label="Interactive 3D particle sculpture"></canvas><button id="badge" aria-label="Manvith’s ID card. Drag or use arrow keys to tilt.">
+<i></i><img draggable="false" src="portrait.png" alt="Manvith">
+<strong>Manvith</strong>AI &amp; Data Science
+<em>AJIET &nbsp; / &nbsp; 2027</em></button>
+<small>⤢ &nbsp; Drag card or rotate particles</small></div>
 <div class="foot"><a href="#about"><b></b> Scroll to explore</a><div><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.5"/></svg>Mangaluru, India</div></div>
 </div></section>
 <section id="about" class="wrap block"><label>01 / About</label><h2>About me<span>.</span></h2>
@@ -35,5 +39,12 @@
 <article><span>Expected 2027</span><h3>B.E. in Artificial Intelligence & Data Science</h3>AJ Institute of Engineering & Technology, Mangaluru</article>
 <article><span>2023</span><h3>Pre-University Course (PCMC)</h3>Shree Narayana Guru Composite PU College, Mulki</article>
 <h3>Certifications</h3><ul><li>GenAI Powered Data Analytics Job Simulation — Tata Group via Forage</li><li>Creating Dashboards and Storytelling with Tableau — Coursera</li><li>The Joy of Computing Using Python — NPTEL, IIT Madras</li></ul></section>
-<section id="contact" class="wrap block"><label>04 / Contact</label><h2>Let's talk<span>.</span></h2><a href="mailto:manvithmanu225@gmail.com">manvithmanu225@gmail.com ↗</a><br><a href="tel:+918618153704">+91 86181 53704 ↗</a><footer><div></div><a href="#home">Back to top ↑</a></footer></section>
-</main><dialog><button aria-label="Close" class="close">×</button><div></div></dialog><script src="main.js"></script><script src="art.js"></script></body></html>
+<section id="contact" class="wrap block"><label>04 / Contact</label><h2>Let's talk<span>.</span></h2><a href="mailto:manvithmanu225@gmail.com">manvithmanu225@gmail.com <svg class="out"><use href="#up"/></svg></a><br><a href="tel:+918618153704">+91 86181 53704 <svg class="out"><use href="#up"/></svg></a><footer><div></div><a href="#home">Back to top ↑</a></footer></section>
+</main><dialog><button aria-label="Close" class="close">×</button><div></div></dialog><script src="main.js"></script><script src="art.js"></script>
+<button id="ask" aria-expanded="false" aria-controls="chat">✦ Ask AI</button>
+<aside id="chat" hidden aria-label="Manvith’s résumé assistant">
+<div class="chatTop"><img src="portrait.png" alt=""><div>Ask Manvith AI<div>Résumé assistant · Runs locally</div></div><button aria-label="Close chat">×</button></div>
+<div id="log" role="log" aria-live="polite"><div>Hi! I can answer questions about Manvith’s work, education and skills. What would you like to know?</div></div>
+<div id="prompts"><button>Projects</button><button>Skills</button><button>Internship</button><button>Contact</button></div>
+<form><input required maxlength="400" autocomplete="off" placeholder="Ask about Manvith…" aria-label="Question"><button aria-label="Send question">↑</button></form></aside>
+<script src="extras.js"></script></body></html>
