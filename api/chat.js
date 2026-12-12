@@ -53,9 +53,9 @@ module.exports = async function chat(req,res) {
     if (!result.ok) {
       console.error('AI Gateway status',result.status)
       const info=await result.text()
-      const category=['credit','balance','billing','permission','authentication','disabled','not found','invalid','limit','unsupported','blocked','unavailable','verification','payment'].find(item=>info.toLowerCase().includes(item))
+      const category=['credit card','payment method','phone','verify','free tier','free credit','purchased','credit','balance','billing','permission','authentication','disabled','not found','invalid','limit','unsupported','blocked','unavailable','verification','payment'].find(item=>info.toLowerCase().includes(item))
       failures.push([result.status,category||'other'])
-      if([401,402,429].includes(result.status))break
+      if([401,402,403,429].includes(result.status))break
       continue
     }
     const answer=(await result.json()).choices?.[0]?.message?.content?.trim()

@@ -91,7 +91,38 @@ function bubble(text,question=false){
 }
 const historyTurns=[]
 const actionMap=new Map(Object.entries({crop:0,finder:1,attendance:2,resume:'Résumé',email:'Email',phone:'Call',github:'GitHub',linkedin:'LinkedIn',source:'Source'}))
-let pending=false
+let pending=false,localMode=false
+const notice=chat.querySelector('.notice')
+const cloudNotice=notice.textContent
+const localNotice='Local AI active on this device. Small models can make mistakes. Check details against the résumé.'
+const profile=topics.map(topic=>topic[1]).join('\n')
+async function nativeReply(messages){
+ const session=await window.LanguageModel.create({
+   initialPrompts:[{role:'system',content:'Answer any question concisely. For questions about Manvith, use only these facts: '+profile}]
+ })
+ try{return await session.prompt(messages)}
+ finally{session.destroy()}
+}
+async function respond(messages,reply){
+ if(localMode==='native')return nativeReply(messages)
+ if(localMode){
+   const {generate}=await import('./local-ai.js')
+
+   return generate(messages,profile,status=>{reply.textContent=status})
+ }
+ const response=await fetch('/api/chat',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({messages}),signal:AbortSignal.timeout(28000)
+ })
+ if(!response.ok){
+   if(window.LanguageModel && await window.LanguageModel.availability()==='available'){
+     localMode='native'
+     return nativeReply(messages)
+   }
+   throw new Error(String(response.status))
+ }
+ return (await response.json()).answer
+}
 async function send(text){
  text=text.trim()
  if(!text||pending)return
@@ -105,13 +136,7 @@ async function send(text){
  const question={role:'user',content:text}
  let actions=[]
  try{
- const response=await fetch('/api/chat',{
- method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({messages:[...historyTurns.slice(-8),question]}),
- signal:AbortSignal.timeout(28000)
- })
- if(!response.ok)throw new Error(String(response.status))
- const {answer:output}=await response.json()
+ const output=await respond([...historyTurns.slice(-8),question],reply)
  const message=output.replace(/\[\[([a-z]+)\]\]/gi,(_,key)=>{
  const action=actionMap.get(key.toLowerCase())
  if(action!==undefined&&!actions.includes(action))actions.push(action)
@@ -119,11 +144,30 @@ async function send(text){
  }).trim()
  if(!message)throw new Error('empty')
  reply.textContent=message
+ if(localMode){
+   notice.textContent=localNotice
+   actions=['Résumé','Email']
+ }
  historyTurns.push(question,{role:'assistant',content:message.slice(0,3000)})
  if(historyTurns.length>8)historyTurns.splice(0,2)
  }catch(error){
  const [,fact,links]=answer(text)
- reply.textContent=(error.message==='429'?'Please try again in a minute.':'AI is temporarily unavailable.')+' Local résumé lookup: '+fact
+ const failedLocal=localMode
+ localMode=false
+ notice.textContent=cloudNotice
+ reply.textContent=failedLocal?'This device could not load local AI.':error.message==='429'?'Please try again in a minute.':'Cloud AI is unavailable.'
+ const retry=document.createElement('button')
+ retry.className='localLoad'
+ retry.textContent='Answer on device · Download AI (~540 MB)'
+ retry.onclick=()=>{
+   if(pending)return
+   localMode=true
+   notice.textContent=localNotice
+   retry.remove()
+   send(text)
+ }
+ reply.append(retry)
+ reply.append(document.createTextNode('Résumé lookup: '+fact))
  actions=links
  }finally{
  pending=false
