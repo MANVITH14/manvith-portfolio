@@ -47,4 +47,3 @@ svg.out,#cards svg.out{width:15px;height:15px;vertical-align:middle;margin:0}
 #chat button:disabled{opacity:.55;cursor:wait}
 #chat{height:min(630px,calc(100dvh - 40px))}
 @media(max-height:500px){#prompts{display:none}.chatTop,#chat form{padding:6px 12px}.notice{font-size:11px;padding-top:4px}}
-.localLoad{display:block;text-align:left;background:#cab3ff;color:#1e1234;border-radius:10px;padding:9px 12px;margin:10px 0;font-size:14px}

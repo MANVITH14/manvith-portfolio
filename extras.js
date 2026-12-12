@@ -103,13 +103,8 @@ async function nativeReply(messages){
  try{return await session.prompt(messages)}
  finally{session.destroy()}
 }
-async function respond(messages,reply){
- if(localMode==='native')return nativeReply(messages)
- if(localMode){
-   const {generate}=await import('./local-ai.js')
-
-   return generate(messages,profile,status=>{reply.textContent=status})
- }
+async function respond(messages){
+ if(localMode)return nativeReply(messages)
  const response=await fetch('/api/chat',{
    method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({messages}),signal:AbortSignal.timeout(28000)
@@ -123,7 +118,7 @@ async function respond(messages,reply){
  }
  return (await response.json()).answer
 }
-async function send(text){
+async function send(text,quick=false){
  text=text.trim()
  if(!text||pending)return
  pending=true
@@ -136,7 +131,12 @@ async function send(text){
  const question={role:'user',content:text}
  let actions=[]
  try{
- const output=await respond([...historyTurns.slice(-8),question],reply)
+ if(quick){
+   const [,fact,links]=answer(text)
+   reply.textContent=fact
+   actions=links
+ }else{
+ const output=await respond([...historyTurns.slice(-8),question])
  const message=output.replace(/\[\[([a-z]+)\]\]/gi,(_,key)=>{
  const action=actionMap.get(key.toLowerCase())
  if(action!==undefined&&!actions.includes(action))actions.push(action)
@@ -148,31 +148,19 @@ async function send(text){
    notice.textContent=localNotice
    actions=['Résumé','Email']
  }
- historyTurns.push(question,{role:'assistant',content:message.slice(0,3000)})
- if(historyTurns.length>8)historyTurns.splice(0,2)
- }catch(error){
+ }
+ }catch{
  const [,fact,links]=answer(text)
- const failedLocal=localMode
  localMode=false
  notice.textContent=cloudNotice
- reply.textContent=failedLocal?'This device could not load local AI.':error.message==='429'?'Please try again in a minute.':'Cloud AI is unavailable.'
- const retry=document.createElement('button')
- retry.className='localLoad'
- retry.textContent='Answer on device · Download AI (~540 MB)'
- retry.onclick=()=>{
-   if(pending)return
-   localMode=true
-   notice.textContent=localNotice
-   retry.remove()
-   send(text)
- }
- reply.append(retry)
- reply.append(document.createTextNode('Résumé lookup: '+fact))
+ reply.textContent=fact
  actions=links
  }finally{
  pending=false
  buttons.forEach(button=>button.disabled=false)
  }
+ historyTurns.push(question,{role:'assistant',content:reply.textContent.slice(0,3000)})
+ if(historyTurns.length>8)historyTurns.splice(0,2)
  for(const action of actions){
  const a=document.createElement('a')
  if(typeof action==='number'){
@@ -195,4 +183,4 @@ async function send(text){
  log.scrollTop=Math.min(log.scrollHeight-log.clientHeight,reply.offsetTop-log.offsetTop)
 }
 chat.querySelector('form').onsubmit=e=>{e.preventDefault();send(input.value)}
-for(const button of chat.querySelectorAll('#prompts button'))button.onclick=()=>send(button.textContent)
+for(const button of chat.querySelectorAll('#prompts button'))button.onclick=()=>send(button.textContent,true)
