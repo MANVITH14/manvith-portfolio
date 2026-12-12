@@ -89,11 +89,46 @@ function bubble(text,question=false){
  log.append(div)
  return div
 }
-function send(text){
- if(!text.trim())return
+const historyTurns=[]
+const actionMap=new Map(Object.entries({crop:0,finder:1,attendance:2,resume:'Résumé',email:'Email',phone:'Call',github:'GitHub',linkedin:'LinkedIn',source:'Source'}))
+let pending=false
+async function send(text){
+ text=text.trim()
+ if(!text||pending)return
+ pending=true
+ input.value=''
+ const buttons=chat.querySelectorAll('form button,#prompts button')
+ buttons.forEach(button=>button.disabled=true)
  bubble(text,true)
- const [,response,actions]=answer(text.trim())
- const reply=bubble(response)
+ const reply=bubble('Thinking…')
+ log.scrollTop=log.scrollHeight
+ const question={role:'user',content:text}
+ let actions=[]
+ try{
+ const response=await fetch('/api/chat',{
+ method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({messages:[...historyTurns.slice(-8),question]}),
+ signal:AbortSignal.timeout(28000)
+ })
+ if(!response.ok)throw new Error(String(response.status))
+ const {answer:output}=await response.json()
+ const message=output.replace(/\[\[([a-z]+)\]\]/gi,(_,key)=>{
+ const action=actionMap.get(key.toLowerCase())
+ if(action!==undefined&&!actions.includes(action))actions.push(action)
+ return ''
+ }).trim()
+ if(!message)throw new Error('empty')
+ reply.textContent=message
+ historyTurns.push(question,{role:'assistant',content:message.slice(0,3000)})
+ if(historyTurns.length>8)historyTurns.splice(0,2)
+ }catch(error){
+ const [,fact,links]=answer(text)
+ reply.textContent=(error.message==='429'?'Please try again in a minute.':'AI is temporarily unavailable.')+' Local résumé lookup: '+fact
+ actions=links
+ }finally{
+ pending=false
+ buttons.forEach(button=>button.disabled=false)
+ }
  for(const action of actions){
  const a=document.createElement('a')
  if(typeof action==='number'){
@@ -113,8 +148,7 @@ function send(text){
  }
  reply.append(a)
  }
- log.scrollTop=log.scrollHeight
- input.value=''
+ log.scrollTop=Math.min(log.scrollHeight-log.clientHeight,reply.offsetTop-log.offsetTop)
 }
 chat.querySelector('form').onsubmit=e=>{e.preventDefault();send(input.value)}
 for(const button of chat.querySelectorAll('#prompts button'))button.onclick=()=>send(button.textContent)

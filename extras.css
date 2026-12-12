@@ -42,3 +42,8 @@ footer{padding:0}
 }
 @media(prefers-reduced-motion:reduce){#badge{transition:none}}
 svg.out,#cards svg.out{width:15px;height:15px;vertical-align:middle;margin:0}
+.notice{color:#bbb3ce;font-size:12px;line-height:1.35;padding:10px 15px 0}
+#log div{white-space:pre-wrap}
+#chat button:disabled{opacity:.55;cursor:wait}
+#chat{height:min(630px,calc(100dvh - 40px))}
+@media(max-height:500px){#prompts{display:none}.chatTop,#chat form{padding:6px 12px}.notice{font-size:11px;padding-top:4px}}
