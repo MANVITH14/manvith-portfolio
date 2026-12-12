@@ -42,18 +42,26 @@ module.exports = async function chat(req,res) {
   const token = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN
   if (!token) return fail(503)
   try {
+    const failures=[]
+    for(const model of ['nvidia/nemotron-3.5-lightning-free','recursive/flint-v1.1']){
     const result = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{
       method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+token},
       signal:AbortSignal.timeout(24000),
-      body:JSON.stringify({model:'nvidia/nemotron-3.5-lightning-free',messages,
-        max_tokens:850,reasoning_effort:'none'})
+      body:JSON.stringify({model,messages,
+        max_tokens:1200,reasoning_effort:'low'})
     })
     if (!result.ok) {
       console.error('AI Gateway status',result.status)
-      return fail(result.status===429 ? 429 : 502)
+      const info=await result.text()
+      const category=['credit','balance','billing','permission','authentication','disabled','not found','invalid','limit','unsupported','blocked','unavailable','verification','payment'].find(item=>info.toLowerCase().includes(item))
+      failures.push([result.status,category||'other'])
+      if([401,402,429].includes(result.status))break
+      continue
     }
     const answer=(await result.json()).choices?.[0]?.message?.content?.trim()
-    if (!answer) return fail(502)
+    if (!answer) { failures.push([200,"empty"]); continue }
     return res.status(200).json({answer})
+    }
+    return res.status(failures.at(-1)[0]===429?429:502).json({error:'Chat unavailable',failures})
   } catch { return fail(503) }
 }
